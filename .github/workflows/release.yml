@@ -1,0 +1,70 @@
+# Release Property Party to TIH.
+#
+# Event-driven only: this workflow PUSHES the built static zip to TIH's
+# deploy API when a v* tag is pushed (or when run manually). TIH never
+# polls, scans, or downloads from this repo — it only receives uploads
+# authenticated with the per-app deploy token in the TIH_DEPLOY_TOKEN
+# repo secret. TIH rate-limits per token and prunes retained builds.
+name: Release to TIH
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version label to send to TIH (default: commit SHA)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-to-tih
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run game-logic tests
+        run: node tests/game-logic.test.js
+
+      - name: Build static TIH zip
+        run: python3 make_tih_zip.py
+
+      - name: Verify zip is static-only
+        run: |
+          unzip -l dist/property-party-tih.zip
+          if unzip -l dist/property-party-tih.zip | grep -E 'server\.py|tests/|\.github/'; then
+            echo '::error::TIH zip must contain static files only'
+            exit 1
+          fi
+
+      - name: Upload build to TIH
+        env:
+          TIH_DEPLOY_TOKEN: ${{ secrets.TIH_DEPLOY_TOKEN }}
+          # Tag name on tag pushes; the dispatch input when given;
+          # otherwise the commit SHA.
+          VERSION: ${{ inputs.version || (github.ref_type == 'tag' && github.ref_name) || github.sha }}
+        run: |
+          if [ -z "$TIH_DEPLOY_TOKEN" ]; then
+            echo '::error::TIH_DEPLOY_TOKEN secret is not set (repo Settings -> Secrets and variables -> Actions)'
+            exit 1
+          fi
+          echo "Uploading Property Party $VERSION to TIH"
+          curl -f -sS -X POST https://internethub.co/api/apps/property-party/builds \
+            -H "Authorization: Bearer $TIH_DEPLOY_TOKEN" \
+            -F "build=@dist/property-party-tih.zip" \
+            -F "version=$VERSION"
