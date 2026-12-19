@@ -1,0 +1,38 @@
+# CI: game-logic tests + static TIH zip build. No deploy, no secrets —
+# releases go through release.yml on v* tags / manual dispatch only.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run game-logic tests
+        run: node tests/game-logic.test.js
+
+      - name: Build static TIH zip
+        run: python3 make_tih_zip.py
+
+      - name: Verify zip is static-only
+        run: |
+          unzip -l dist/property-party-tih.zip
+          if unzip -l dist/property-party-tih.zip | grep -E 'server\.py|tests/|\.github/'; then
+            echo '::error::TIH zip must contain static files only'
+            exit 1
+          fi
