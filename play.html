@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Property Party v0.3 — Play</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="player">
+<div id="join-screen" class="join-screen" hidden>
+  <div class="join-box">
+    <div class="logo big">🏠 Property Party</div>
+    <p id="join-room-label"></p>
+    <input id="name-input" maxlength="16" placeholder="Your name" autocomplete="name">
+    <div class="log-title">Pick your color</div>
+    <div id="color-pick" class="color-pick"></div>
+    <button id="join-btn" class="btn primary huge">Join game</button>
+    <p class="hint">Same phone = you keep your seat if you disconnect.</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="logo">🏠 Property Party</div>
+  <div id="turn-banner" class="turn-banner">Connecting…</div>
+  <button id="toggle-board" class="btn small">Board</button>
+</header>
+
+<main class="player-layout">
+  <section id="board-wrap" class="board-wrap player-board"><div id="board" class="board"></div></section>
+  <aside class="side player-side">
+    <div id="me-card" class="me-card"></div>
+    <div id="card-modal"></div>
+    <div id="actions" class="actions"></div>
+    <div id="trade-panel"></div>
+    <div id="players" class="players"></div>
+    <div class="wallet-card">
+      <div class="log-title">My deeds</div>
+      <div id="wallet" class="wallet"></div>
+    </div>
+    <div class="log-card">
+      <div class="log-title">Property inspector</div>
+      <div id="inspector"></div>
+    </div>
+    <div class="log-card" id="rules-card">
+      <div class="log-title">House rules</div>
+      <div id="rules-summary"></div>
+    </div>
+    <div class="log-card">
+      <div class="log-title">Live table feed</div>
+      <div id="log" class="log"></div>
+    </div>
+  </aside>
+</main>
+<script src="boards.js"></script>
+<script src="game-logic.js"></script>
+<script src="board.js"></script>
+<script src="relay.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

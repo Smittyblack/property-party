@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Party v0.3 — Host</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="host">
+<header class="topbar">
+  <div class="logo">🏠 Property Party</div>
+  <div id="turn-banner" class="turn-banner">Lobby</div>
+  <div class="host-controls">
+    <button id="tilt" class="btn small">3D-ish tilt</button>
+    <button id="add-bot" class="btn small">+ CPU player</button>
+    <button id="start-game" class="btn small primary" disabled>Start game</button>
+    <button id="end-game" class="btn small danger" hidden>End (net worth)</button>
+    <button id="new-game" class="btn small" hidden>New game</button>
+  </div>
+</header>
+<main class="host-layout">
+  <section class="board-wrap"><div id="board" class="board"></div></section>
+  <aside class="side">
+    <div class="join-card">
+      <div class="join-label">Join on your phone</div>
+      <div id="qr" class="qr"></div>
+      <div id="room-code" class="room-code">····</div>
+      <div id="join-url" class="join-url"></div>
+    </div>
+    <div id="players" class="players"></div>
+    <div class="log-card" id="settings-card">
+      <div class="log-title">House rules (host sets before start)</div>
+      <div id="settings" class="settings"></div>
+    </div>
+    <div class="log-card">
+      <div class="log-title">Property inspector</div>
+      <div id="inspector"></div>
+    </div>
+    <div class="log-card">
+      <div class="log-title">Live table feed</div>
+      <div id="log" class="log"></div>
+    </div>
+  </aside>
+</main>
+<script src="boards.js"></script>
+<script src="game-logic.js"></script>
+<script src="board.js"></script>
+<script src="relay.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="host.js"></script>
+</body>
+</html>
